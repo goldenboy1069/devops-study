@@ -1,0 +1,6 @@
+- name: Configure vm2
+  hosts: web
+  become: true
+  roles:
+    - postgresql
+    - wildfly

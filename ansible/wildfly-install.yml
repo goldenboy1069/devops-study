@@ -1,0 +1,85 @@
+- name: Install WildFly
+  hosts: web
+  become: true
+  vars:
+    wildfly_version: "42.0.1.Final"
+    wildfly_home: /opt/wildfly
+    wildfly_url: "https://github.com/wildfly/wildfly/releases/download/{{ wildfly_version }}/wildfly-{{ wildfly_version }}.tar.gz"
+  tasks:
+    - name: Check if WildFly is installed
+      ansible.builtin.stat:
+        path: "{{ wildfly_home }}/bin/standalone.sh"
+      register: wildfly_installed
+
+    - name: Download WildFly
+      ansible.builtin.get_url:
+        url: "{{ wildfly_url }}"
+        dest: "/tmp/wildfly-{{ wildfly_version }}.tar.gz"
+        mode: "0644"
+      when: not wildfly_installed.stat.exists
+
+    - name: Unpack WildFly
+      ansible.builtin.unarchive:
+        src: "/tmp/wildfly-{{ wildfly_version }}.tar.gz"
+        dest: "{{ wildfly_home }}"
+        remote_src: true
+        extra_opts: ["--strip-components=1"]
+        owner: wildfly
+        group: wildfly
+      when: not wildfly_installed.stat.exists
+
+    - name: Remove the downloaded archive
+      ansible.builtin.file:
+        path: "/tmp/wildfly-{{ wildfly_version }}.tar.gz"
+        state: absent
+      when: not wildfly_installed.stat.exists
+
+    - name: Install the systemd unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/wildfly.service
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=WildFly Application Server
+          After=network.target
+
+          [Service]
+          Type=simple
+          User=wildfly
+          Group=wildfly
+          ExecStart={{ wildfly_home }}/bin/standalone.sh -b 0.0.0.0 -bmanagement 127.0.0.1
+          Restart=on-failure
+          SuccessExitStatus=143
+
+          [Install]
+          WantedBy=multi-user.target
+      notify:
+        - Reload systemd
+
+    - name: Run pending handlers now
+      ansible.builtin.meta: flush_handlers
+
+    - name: Enable and start WildFly
+      ansible.builtin.service:
+    - name: Enable and start WildFly
+      ansible.builtin.service:
+        name: wildfly
+        state: started
+        enabled: true
+
+    - name: Open port 8080
+      ansible.posix.firewalld:
+        port: 8080/tcp
+        permanent: true
+        immediate: true
+        state: enabled
+
+  handlers:
+    - name: Reload systemd
+      ansible.builtin.systemd:
+        daemon_reload: true
+
+    - name: Restart WildFly
+      ansible.builtin.service:
+        name: wildfly
+        state: restarted

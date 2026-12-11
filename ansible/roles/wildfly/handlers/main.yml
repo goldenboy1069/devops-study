@@ -1,0 +1,9 @@
+---
+- name: Reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Restart WildFly
+  ansible.builtin.service:
+    name: wildfly
+    state: restarted

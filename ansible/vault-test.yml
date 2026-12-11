@@ -1,0 +1,7 @@
+- name: Test the vault
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Show the password length (not the password)
+      ansible.builtin.debug:
+        msg: "The vault password has {{ vault_db_password | length }} characters"

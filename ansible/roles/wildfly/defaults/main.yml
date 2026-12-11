@@ -1,0 +1,6 @@
+---
+wildfly_version: "42.0.1.Final"
+wildfly_home: /opt/wildfly
+wildfly_user: wildfly
+wildfly_java_package: java-21-openjdk-headless
+wildfly_url: "https://github.com/wildfly/wildfly/releases/download/{{ wildfly_version }}/wildfly-{{ wildfly_version }}.tar.gz"

@@ -1,0 +1,13 @@
+all:
+  children:
+    control:
+      hosts:
+        vm1:
+          ansible_host: 192.168.56.101
+          ansible_user: dwill
+    web:
+      hosts:
+        vm2:
+          ansible_host: 192.168.56.102
+          ansible_user:  dwill  
+            

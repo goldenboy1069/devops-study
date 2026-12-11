@@ -1,0 +1,24 @@
+---
+# tasks file for roles/postgresql
+#tasks:
+    - name: Install the server package
+      ansible.builtin.dnf:
+        name: postgresql-server
+        state: present
+
+    - name: Initialize the database cluster
+      ansible.builtin.command: postgresql-setup --initdb
+      args:
+        creates: /var/lib/pgsql/data/PG_VERSION
+
+    - name: Enable and start PostgreSQL
+      ansible.builtin.service:
+        name: postgresql
+        state: started
+        enabled: true
+    - name: Set the appuser password from the vault
+      ansible.builtin.command:
+        cmd: runuser -u postgres -- psql -c "ALTER USER appuser WITH PASSWORD '{{ vault_db_password }}'"
+        chdir: /tmp
+      no_log: true
+      changed_when: false      

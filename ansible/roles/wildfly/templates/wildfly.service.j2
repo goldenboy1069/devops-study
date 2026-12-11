@@ -1,0 +1,14 @@
+[Unit]
+Description=WildFly Application Server
+After=network.target
+
+[Service]
+Type=simple
+User={{ wildfly_user }}
+Group={{ wildfly_user }}
+ExecStart={{ wildfly_home }}/bin/standalone.sh -b 0.0.0.0 -bmanagement 127.0.0.1
+Restart=on-failure
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target

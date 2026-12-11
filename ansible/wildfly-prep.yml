@@ -1,0 +1,30 @@
+- name: Prepare vm2 for WildFly
+  hosts: web
+  become: true
+  tasks:
+    - name: Install Java
+      ansible.builtin.dnf:
+        name: java-21-openjdk-headless
+        state: present
+
+    - name: Create the wildfly group
+      ansible.builtin.group:
+        name: wildfly
+        system: true
+
+    - name: Create the wildfly user
+      ansible.builtin.user:
+        name: wildfly
+        group: wildfly
+        system: true
+        create_home: false
+        home: /opt/wildfly
+        shell: /sbin/nologin
+
+    - name: Create the install directory
+      ansible.builtin.file:
+        path: /opt/wildfly
+        state: directory
+        owner: wildfly
+        group: wildfly
+        mode: "0755"

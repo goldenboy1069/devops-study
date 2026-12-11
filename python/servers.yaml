@@ -1,0 +1,8 @@
+environment: lab
+servers:
+  - name: vm1
+    ip: 192:168.56.101
+    roles: [ansible-control]
+  - name: vm2
+    ip: 192:168.56.102
+    roles: [postgresql, wildfly]

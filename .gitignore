@@ -1,0 +1,12 @@
+*vault_pass*
+.vault_pass
+*.key
+*.pem
+*.bak
+.venv/
+*vault_pass*
+.vault_pass
+*.key
+*.pem
+*.bak
+.venv/
