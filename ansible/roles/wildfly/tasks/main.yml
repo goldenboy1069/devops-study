@@ -76,6 +76,7 @@
     permanent: true
     immediate: true
     state: enabled
+  tags: firewall    
 - name: Set Java options for WildFly
   ansible.builtin.lineinfile:
     path: "{{ wildfly_home }}/bin/standalone.conf"

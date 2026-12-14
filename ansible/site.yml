@@ -2,5 +2,9 @@
   hosts: web
   become: true
   roles:
-    - postgresql
-    - wildfly
+    - role: postgresql
+      tags: postgresql
+    - role: wildfly
+      tags: wildfly
+    - role: podman
+      tags: podman

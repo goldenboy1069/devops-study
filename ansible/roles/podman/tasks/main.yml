@@ -1,0 +1,14 @@
+---
+- name: Install Podman
+  ansible.builtin.dnf:
+    name: podman
+    state: present
+
+- name: Get the Podman version
+  ansible.builtin.command: podman --version
+  register: podman_version
+  changed_when: false
+
+- name: Show the Podman version
+  ansible.builtin.debug:
+    msg: "{{ podman_version.stdout }}"
