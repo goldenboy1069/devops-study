@@ -1,20 +1,27 @@
 import json
 import subprocess
+import sys
 
-result = subprocess.run(
-    ["podman", "ps", "--format", "json"],
-    capture_output=True,
-    text=True,
-)
+cmd = ["podman", "ps", "--all", "--format", "json"]
+try:
+    result = subprocess.run(cmd, capture_output=True, text=True)
+except FileNotFoundError:
+    print("Error: podman is not installed")
+    sys.exit(1)
+if result.returncode != 0:
+    print("Error: podman failed")
+    print(result.stderr)
+    sys.exit(1)
 
-print("Return code:", result.returncode)
-containers = json.loads(result.stdout)
+try:
+    containers = json.loads(result.stdout)
+except json.JSONDecodeError as err:
+    print("Error: bad JSON:", err)
+    sys.exit(1)
+
 print("Number of containers:", len(containers))
 for c in containers:
     name = c["Names"][0]
     image = c["Image"]
     state = c["State"]
     print(f"{name}: {image} ({state})")
-    if result.returncode != 0:
-    print("podman failed:", result.stderr.strip())
-    raise SystemExit(1)
