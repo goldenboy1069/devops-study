@@ -1,0 +1,12 @@
+[Unit]
+Description=My app container
+
+[Container]
+Image=localhost/myapp:1.0
+PublishPort=8082:8080
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
