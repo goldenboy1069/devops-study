@@ -1,0 +1,21 @@
+- name: Deploy sample WAR
+  hosts: web
+  become: true
+  tasks:
+    - name: Copy WAR to WildFly deployments
+      ansible.builtin.copy:
+        src: files/hello.war
+        dest: /opt/wildfly/standalone/deployments/hello.war
+        owner: wildfly
+        group: wildfly
+        mode: "0644"
+
+    - name: Wait for the deployed marker
+      ansible.builtin.wait_for:
+        path: /opt/wildfly/standalone/deployments/hello.war.deployed
+        timeout: 60
+
+    - name: Test the app
+      ansible.builtin.uri:
+        url: http://localhost:8080/hello/
+        status_code: 200
