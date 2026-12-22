@@ -1,0 +1,17 @@
+[
+  {
+    "name": "wildfly-home",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "name": "hello-web",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "name": "wildfly-https",
+    "status": "<urlopen error [Errno 113] No route to host>",
+    "ok": false
+  }
+]
