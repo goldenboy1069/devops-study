@@ -1,0 +1,30 @@
+- name: Deploy Maven WAR to WildFly
+  hosts: web
+  become: true
+  vars:
+    app_name: hello-web
+    war_src: "{{ playbook_dir }}/../maven/hello-web/target/{{ app_name }}.war"
+    deploy_dir: /opt/wildfly/standalone/deployments
+  tasks:
+    - name: Copy WAR to WildFly
+      ansible.builtin.copy:
+        src: "{{ war_src }}"
+        dest: "{{ deploy_dir }}/{{ app_name }}.war"
+        owner: wildfly
+        group: wildfly
+        mode: "0644"
+
+    - name: Wait for the deployed marker
+      ansible.builtin.wait_for:
+        path: "{{ deploy_dir }}/{{ app_name }}.war.deployed"
+        timeout: 60
+
+    - name: Test over HTTP
+      ansible.builtin.uri:
+        url: "http://localhost:8080/{{ app_name }}/"
+        return_content: true
+      register: page
+
+    - name: Show the page
+      ansible.builtin.debug:
+        msg: "{{ page.content }}"
