@@ -27,5 +27,8 @@ for check in data["checks"]:
 with open("smoke_result.json", "w") as f:
     json.dump(results, f, indent=2)
 
+passed = sum(1 for r in results if r["ok"])
+print(f"{passed}/{len(results)} checks passed")
+
 if not all(r["ok"] for r in results):
     sys.exit(1)
