@@ -4,3 +4,9 @@ wildfly_home: /opt/wildfly
 wildfly_user: wildfly
 wildfly_java_package: java-21-openjdk-headless
 wildfly_url: "https://github.com/wildfly/wildfly/releases/download/{{ wildfly_version }}/wildfly-{{ wildfly_version }}.tar.gz"
+wildfly_ports:
+  - 8080
+  - 8443
+wildfly_deploy_group: deployers
+wildfly_deployers:
+  - dwill  

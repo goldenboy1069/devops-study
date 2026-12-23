@@ -70,16 +70,37 @@
     state: started
     enabled: true
 
-- name: Open port 8080
+- name: Open WildFly ports
   ansible.posix.firewalld:
-    port: 8080/tcp
+    port: "{{ item }}/tcp"
     permanent: true
     immediate: true
     state: enabled
-  tags: firewall    
+  loop: "{{ wildfly_ports }}"
+
 - name: Set Java options for WildFly
   ansible.builtin.lineinfile:
     path: "{{ wildfly_home }}/bin/standalone.conf"
     line: 'JAVA_OPTS="$JAVA_OPTS -Xms256m -Xmx512m"'
     insertafter: EOF
-  notify: Restart WildFly      
+  notify: Restart WildFly     
+
+- name: Create deploy group
+  ansible.builtin.group:
+    name: "{{ wildfly_deploy_group }}"
+    state: present
+
+- name: Add users to deploy group
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: "{{ wildfly_deploy_group }}"
+    append: true
+  loop: "{{ wildfly_deployers }}"
+
+- name: Set deployments folder group and mode
+  ansible.builtin.file:
+    path: "{{ wildfly_home }}/standalone/deployments"
+    state: directory
+    owner: "{{ wildfly_user }}"
+    group: "{{ wildfly_deploy_group }}"
+    mode: "2775"
