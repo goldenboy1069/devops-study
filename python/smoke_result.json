@@ -11,7 +11,7 @@
   },
   {
     "name": "wildfly-https",
-    "status": "<urlopen error [Errno 113] No route to host>",
-    "ok": false
+    "status": 200,
+    "ok": true
   }
 ]
