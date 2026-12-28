@@ -1,0 +1,14 @@
+[Unit]
+Description=Jenkins
+
+[Container]
+Image=docker.io/jenkins/jenkins:lts-jdk21
+ContainerName=jenkins
+PublishPort=8090:8080
+Volume=jenkins_home:/var/jenkins_home
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
