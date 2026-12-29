@@ -2,7 +2,7 @@
 Description=Jenkins
 
 [Container]
-Image=localhost/jenkins-maven:1.0
+Image=localhost/jenkins-maven:1.1
 ContainerName=jenkins
 PublishPort=8090:8080
 Volume=jenkins_home:/var/jenkins_home
