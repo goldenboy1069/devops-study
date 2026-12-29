@@ -10,3 +10,4 @@ wildfly_ports:
 wildfly_deploy_group: deployers
 wildfly_deployers:
   - dwill  
+  - cideploy
