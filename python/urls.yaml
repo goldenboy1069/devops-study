@@ -5,3 +5,5 @@ checks:
     url: http://192.168.56.102:8080/hello-web/
   - name: wildfly-https
     url: https://192.168.56.102:8443/
+  - name: bad-page
+    url: http://192.168.56.102:8080/nothere/
