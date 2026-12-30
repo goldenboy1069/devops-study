@@ -1,0 +1,21 @@
+- name: Deploy hello-web from Jenkins
+  hosts: web
+  gather_facts: false
+  vars:
+    deploy_dir: /opt/wildfly/standalone/deployments
+  tasks:
+    - name: Copy WAR to WildFly
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../maven/hello-web/target/hello-web.war"
+        dest: "{{ deploy_dir }}/hello-web.war"
+        group: deployers
+        mode: "0644"
+
+    - name: Wait until the new build answers
+      ansible.builtin.uri:
+        url: http://localhost:8080/hello-web/version.txt
+        return_content: true
+      register: version
+      until: (version.content | default('') | trim) == (app_build | string)
+      retries: 12
+      delay: 5

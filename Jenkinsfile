@@ -1,10 +1,7 @@
 pipeline {
     agent any
     options {
-        skipDefaultCheckout()
-    }
-    triggers {
-        pollSCM('H/5 * * * *')
+        disableConcurrentBuilds()
     }
     stages {
         stage('Checkout') {
@@ -13,10 +10,30 @@ pipeline {
                 checkout scm
             }
         }
-        stage('Build and test') {
+        stage('Test calc') {
             steps {
                 dir('maven/calc') {
                     sh 'mvn -B clean package'
+                }
+            }
+        }
+        stage('Build WAR') {
+            steps {
+                dir('maven/hello-web') {
+                    sh 'echo "$BUILD_NUMBER" > src/main/webapp/version.txt'
+                    sh 'mvn -B clean package'
+                }
+            }
+        }
+        stage('Deploy') {
+            steps {
+                dir('ansible') {
+                    withCredentials([
+                        sshUserPrivateKey(credentialsId: 'vm2-deploy-key', keyFileVariable: 'SSH_KEY'),
+                        string(credentialsId: 'ansible-vault-pass', variable: 'VAULT_PASS')
+                    ]) {
+                        sh 'ansible-playbook -i inventory.yml deploy-ci.yml --private-key "$SSH_KEY" -e ansible_user=cideploy -e app_build="$BUILD_NUMBER" --vault-password-file ./vault-pass.sh'
+                    }
                 }
             }
         }
@@ -26,7 +43,7 @@ pipeline {
             junit 'maven/calc/target/surefire-reports/*.xml'
         }
         success {
-            archiveArtifacts 'maven/calc/target/*.jar'
+            archiveArtifacts 'maven/calc/target/*.jar, maven/hello-web/target/*.war'
         }
     }
 }
