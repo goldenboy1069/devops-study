@@ -11,3 +11,4 @@
 *.bak
 .venv/
 target/
+smoke_result.json

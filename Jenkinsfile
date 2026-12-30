@@ -37,10 +37,18 @@ pipeline {
                 }
             }
         }
+        stage('Smoke test') {
+            steps {
+                dir('python') {
+                    sh 'python3 smoke_test.py'
+                }
+            }
+        }
     }
     post {
         always {
             junit 'maven/calc/target/surefire-reports/*.xml'
+            archiveArtifacts artifacts: 'python/smoke_result.json', allowEmptyArchive: true
         }
         success {
             archiveArtifacts 'maven/calc/target/*.jar, maven/hello-web/target/*.war'
