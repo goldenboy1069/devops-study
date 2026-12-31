@@ -64,4 +64,14 @@
       </plugins>
     </pluginManagement>
   </build>
+  <distributionManagement>
+    <repository>
+      <id>lab-repo</id>
+      <url>http://192.168.56.101:8092/releases</url>
+    </repository>
+    <snapshotRepository>
+      <id>lab-repo</id>
+      <url>http://192.168.56.101:8092/snapshots</url>
+    </snapshotRepository>
+  </distributionManagement>
 </project>
