@@ -24,7 +24,10 @@ pipeline {
             steps {
                 dir('maven/hello-web') {
                     sh 'echo "$BUILD_NUMBER" > src/main/webapp/version.txt'
-                    sh 'mvn -B clean package'
+                    sh 'mvn -B versions:set -DnewVersion=1.0.$BUILD_NUMBER -DgenerateBackupPoms=false'
+                    withCredentials([usernamePassword(credentialsId: 'reposilite-jenkins', usernameVariable: 'REPO_USER', passwordVariable: 'REPO_PASS')]) {
+                        sh 'mvn -B -s ../../ci/settings.xml clean deploy'
+                    }
                 }
             }
         }
