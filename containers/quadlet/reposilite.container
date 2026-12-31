@@ -1,0 +1,15 @@
+[Unit]
+Description=Reposilite Maven repository
+
+[Container]
+Image=docker.io/dzikoysk/reposilite:3.5.28
+ContainerName=reposilite
+PublishPort=8092:8080
+Environment=JAVA_OPTS=-Xmx128M
+Volume=reposilite_data:/app/data
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
