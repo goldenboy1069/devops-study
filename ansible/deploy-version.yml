@@ -1,0 +1,28 @@
+- name: Deploy one version of hello-web from the repository
+  hosts: web
+  gather_facts: false
+  vars:
+    repo_url: http://192.168.56.101:8092/releases/com/example/hello-web
+    war_url: "{{ repo_url }}/{{ app_version }}/hello-web-{{ app_version }}.war"
+  tasks:
+    - name: Check the version number
+      ansible.builtin.assert:
+        that: app_version is match('^[0-9]+\.[0-9]+\.[0-9]+$')
+        fail_msg: "Set a version, for example -e app_version=1.0.15"
+
+    - name: Download the WAR to WildFly
+      ansible.builtin.get_url:
+        url: "{{ war_url }}"
+        checksum: "sha1:{{ war_url }}.sha1"
+        dest: /opt/wildfly/standalone/deployments/hello-web.war
+        group: deployers
+        mode: "0644"
+
+    - name: Wait until this version answers
+      ansible.builtin.uri:
+        url: http://localhost:8080/hello-web/version.txt
+        return_content: true
+      register: version
+      until: (version.content | default('') | trim) == (app_version.split('.') | last)
+      retries: 12
+      delay: 5
